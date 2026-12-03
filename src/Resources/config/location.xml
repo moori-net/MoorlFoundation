@@ -12,6 +12,14 @@
             <tag name="shopware.entity.definition" entity="moorl_location_cache"/>
         </service>
 
+        <service id="MoorlFoundation\Core\Framework\DataAbstractionLayer\Dbal\DistanceFieldAccessorBuilder">
+            <tag name="shopware.field_accessor_builder"/>
+        </service>
+
+        <service id="MoorlFoundation\Core\Framework\DataAbstractionLayer\Dbal\DistanceFieldResolver">
+            <tag name="shopware.field_resolver"/>
+        </service>
+
         <service id="MoorlFoundation\Core\Service\LocationService" public="true">
             <argument type="service" id="Shopware\Core\Framework\DataAbstractionLayer\DefinitionInstanceRegistry"/>
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
