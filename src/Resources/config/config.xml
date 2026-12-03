@@ -232,7 +232,8 @@
                 </option>
                 <option>
                     <id>nm</id>
-                    <name>Nautical mile (not supported yet)</name>
+                    <name>Nautical mile</name>
+                    <name lang="de-DE">Seemeile</name>
                 </option>
             </options>
             <defaultValue>km</defaultValue>

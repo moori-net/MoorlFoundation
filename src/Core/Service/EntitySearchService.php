@@ -2,6 +2,7 @@
 
 namespace MoorlFoundation\Core\Service;
 
+use MoorlFoundation\Core\Framework\DataAbstractionLayer\Field\DistanceField;
 use MoorlFoundation\Core\System\EntityListingFeaturesSubscriberExtension;
 use MoorlFoundation\Core\System\EntityListingInterface;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotEntity;
@@ -123,12 +124,18 @@ class EntitySearchService
 
             $criteria->setTitle($searchEntity->getTitle());
 
-            if ($searchEntity->getSalesChannelRepository()) {
-                $moorlSearchResult = $searchEntity->getSalesChannelRepository()->search($criteria, $salesChannelContext);
-            } else {
-                $repo = $this->definitionInstanceRegistry->getRepository($searchEntity->getEntityName());
-                $moorlSearchResult = $repo->search($criteria, $context);
-            }
+            $moorlSearchResult = DistanceField::withOrigin(
+                $context,
+                $criteria->getExtension(DistanceField::ORIGIN_EXTENSION),
+                function () use ($searchEntity, $criteria, $salesChannelContext, $context) {
+                    if ($repository = $searchEntity->getSalesChannelRepository()) {
+                        return $repository->search($criteria, $salesChannelContext);
+                    }
+
+                    return $this->definitionInstanceRegistry->getRepository($searchEntity->getEntityName())
+                        ->search($criteria, $context);
+                }
+            );
 
             if ($moorlSearchResult->getTotal() === 0 && $advancedSearchHideEmptyResults) {
                 continue;

@@ -4,22 +4,31 @@ namespace MoorlFoundation\Core\Framework\GeoLocation;
 
 class Earth {
 
-  final const RADIUS_KM = 6371.01;
-  final const RADIUS_MI = 3958.762079;
-  public static $MIN_LAT;  // -PI/2
-  public static $MAX_LAT;  //  PI/2
-  public static $MIN_LON;  // -PI
-  public static $MAX_LON;  //  PI
+    final const RADIUS_KM = 6371.01;
+    final const RADIUS_MI = 3958.762079;
+    public static $MIN_LAT;  // -PI/2
+    public static $MAX_LAT;  //  PI/2
+    public static $MIN_LON;  // -PI
+    public static $MAX_LON;  //  PI
 
-	public static function getRadius($unit_of_measurement) {
-		$u = $unit_of_measurement;
-		if($u == 'miles' || $u == 'mi')
-			return $radius = self::RADIUS_MI;
-		elseif($u == 'kilometers' || $u == 'km')
-			return $radius = self::RADIUS_KM;
+    public static function metersPerUnit(string $unit): float
+    {
+        return match ($unit) {
+            'mi' => 1609.344,
+            'nm' => 1852.0,
+            default => 1000.0,
+        };
+    }
 
-		else throw new \InvalidArgumentException('You must supply a valid unit of measurement');
-	}
+    public static function getRadius($unit_of_measurement) {
+        $u = $unit_of_measurement;
+        if($u == 'miles' || $u == 'mi')
+            return $radius = self::RADIUS_MI;
+        elseif($u == 'kilometers' || $u == 'km')
+            return $radius = self::RADIUS_KM;
+
+        else throw new \InvalidArgumentException('You must supply a valid unit of measurement');
+    }
 
     /**
      * @return float
@@ -52,5 +61,6 @@ class Earth {
     {
         return deg2rad(180);
     }
+
 
 }

@@ -18,6 +18,8 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 
 class FoundationListingCmsElementResolver extends AbstractCmsElementResolver
 {
+    protected bool $useCriteriaDefaultSorting = false;
+
     public function __construct(
         protected readonly SortingService $sortingService,
         protected readonly ?AbstractProductListingRoute $listingRoute = null
@@ -105,7 +107,9 @@ class FoundationListingCmsElementResolver extends AbstractCmsElementResolver
 
             if ($listingSourceConfig && $listingSourceConfig->getValue() === 'auto') {
                 $criteria->resetSorting();
-                if ($request && !$request->query->get('order') && $sorting) {
+                if ($sorting && $this->useCriteriaDefaultSorting) {
+                    $criteria->addExtension('defaultSorting', $sorting);
+                } elseif ($request && !$request->query->get('order') && $sorting) {
                     $request->query->set('order', $sorting->getKey());
                 }
             }

@@ -2,6 +2,7 @@
 
 namespace MoorlFoundation\Core\System;
 
+use MoorlFoundation\Core\Framework\DataAbstractionLayer\Field\DistanceField;
 use Shopware\Core\Content\Product\Events\ProductListingResultEvent;
 use Shopware\Core\Content\Product\SalesChannel\Listing\ProductListingResult;
 use Shopware\Core\Content\Product\SalesChannel\Listing\ProductListingRouteResponse;
@@ -210,6 +211,15 @@ class EntityListingExtension implements EntityListingInterface
     }
 
     public function listingLoader(Criteria $origin): EntitySearchResult
+    {
+        return DistanceField::withOrigin(
+            $this->salesChannelContext->getContext(),
+            $origin->getExtension(DistanceField::ORIGIN_EXTENSION),
+            fn () => $this->loadListing($origin)
+        );
+    }
+
+    private function loadListing(Criteria $origin): EntitySearchResult
     {
         $criteria = clone $origin;
 

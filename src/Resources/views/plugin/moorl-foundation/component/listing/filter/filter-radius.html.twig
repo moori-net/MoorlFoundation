@@ -1,7 +1,7 @@
 {% set filterItemId = 'filter-' ~ name ~ '-' ~ random() %}
 
 {% block component_filter_radius %}
-    {% set unit = "moorl-foundation.listing.filter.#{config('MoorlFoundation.config.osmUnitOfMeasurement')}" %}
+    {% set unit = "moorl-foundation.listing.filter.#{config('MoorlFoundation.config.osmUnitOfMeasurement') ?: 'mi'}" %}
 
     {% set filterRadiusOptions = {
         name: name,

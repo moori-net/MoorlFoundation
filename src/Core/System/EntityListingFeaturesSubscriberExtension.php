@@ -3,9 +3,11 @@
 namespace MoorlFoundation\Core\System;
 
 use MoorlFoundation\Core\Content\Cms\SalesChannel\Struct\LocationStruct;
-use MoorlFoundation\Core\Content\Location\LocationDefinition;
 use MoorlFoundation\Core\Content\Location\LocationEntity;
 use MoorlFoundation\Core\Content\Sorting\SortingCollection;
+use MoorlFoundation\Core\Content\Sorting\SortingEntity;
+use MoorlFoundation\Core\Framework\DataAbstractionLayer\Field\DistanceField;
+use MoorlFoundation\Core\Framework\GeoLocation\Earth;
 use MoorlFoundation\Core\Service\LocationServiceV2;
 use MoorlFoundation\Core\Service\SortingService;
 use Shopware\Core\Content\Product\Events\ProductListingCriteriaEvent;
@@ -24,6 +26,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\PrefixFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\RangeFilter;
+use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -32,6 +35,9 @@ class EntityListingFeaturesSubscriberExtension
     final public const DEFAULT_SEARCH_SORT = 'standard';
     final public const LIMIT_PARAM = 'moorl_limit';
     final public const IGNORE_PAGE_PARAM = 'ignore_page'; // Set from CMS Listing Resolver
+    final public const DEFAULT_ORDER_PARAM = 'moorl_default_order';
+
+    private const DISTANCE_SORT = 'distance';
 
     protected string $entityName = "";
 
@@ -65,10 +71,6 @@ class EntityListingFeaturesSubscriberExtension
         $criteria = $event->getCriteria();
         $context = $event->getSalesChannelContext();
 
-        if (!$request->query->get('order')) {
-            $request->request->set('order', self::DEFAULT_SEARCH_SORT);
-        }
-
         $this->handlePagination($request, $criteria, $event->getSalesChannelContext());
         $this->handleFilters($request, $criteria, $context);
         $this->handleSorting($request, $criteria, $context);
@@ -79,10 +81,6 @@ class EntityListingFeaturesSubscriberExtension
         $request = $event->getRequest();
         $criteria = $event->getCriteria();
         $context = $event->getSalesChannelContext();
-
-        if (!$request->query->get('order')) {
-            $request->request->set('order', self::DEFAULT_SEARCH_SORT);
-        }
 
         $this->handlePagination($request, $criteria, $event->getSalesChannelContext());
         $this->handleFilters($request, $criteria, $context);
@@ -95,14 +93,14 @@ class EntityListingFeaturesSubscriberExtension
 
         $result = $event->getResult();
 
-        $sortings = $this->sortingService->getAvailableSortings(
+        $criteria = $result->getCriteria();
+        $sortings = $criteria->getExtension('sortings') ?? $this->sortingService->getAvailableSortings(
             $this->entityName,
             $event->getSalesChannelContext()->getContext()
         );
 
-        $currentSortingKey = $this->getCurrentSorting($sortings, $event->getRequest())->getKey();
-
-        $result->setSorting($currentSortingKey);
+        $sorting = $criteria->getExtensionOfType('sorting', ArrayStruct::class);
+        $result->setSorting($sorting?->get('key') ?? $this->getCurrentSorting($sortings, $event->getRequest())->getKey());
         $result->setAvailableSortings($sortings);
         $result->setPage($this->getPage($event->getRequest()));
         $result->setLimit($this->getLimit($event->getRequest()));
@@ -128,17 +126,9 @@ class EntityListingFeaturesSubscriberExtension
             }
         }
 
-        /* Handle "locationCache" if radius filter active */
-        if ($criteria->hasAssociation('locationCache') && $context->hasExtension(LocationDefinition::ENTITY_NAME)) {
-            /** @var LocationEntity $location */
-            $location = $context->getExtension(LocationDefinition::ENTITY_NAME);
-            $locationCacheCriteria = $criteria->getAssociation('locationCache');
-            $locationCacheCriteria->addFilter(new EqualsFilter('locationId', $location->getId()));
-            $context->removeExtension(LocationDefinition::ENTITY_NAME);
-            $request->attributes->set('order', 'distance');
-        } else if ($criteria->hasAssociation('locationCache')) {
-            $criteria->removeAssociation('locationCache');
-            $request->attributes->set('order', 'standard');
+        $origin = $filters->get('radius')?->getExtension(DistanceField::ORIGIN_EXTENSION);
+        if ($origin instanceof LocationEntity) {
+            $criteria->addExtension(DistanceField::ORIGIN_EXTENSION, $origin);
         }
 
         $criteria->addExtension('filters', $filters);
@@ -204,19 +194,65 @@ class EntityListingFeaturesSubscriberExtension
             $this->entityName,
             $context->getContext()
         );
-        $currentSorting = $this->getCurrentSorting($sortings, $request);
+        $requestedKey = $this->getRequestedSortingKey($request);
+        $requestedSorting = $sortings->getByKey($requestedKey);
+        $defaultKey = $criteria->getExtensionOfType('defaultSorting', SortingEntity::class)?->getKey()
+            ?? $request->query->getString(self::DEFAULT_ORDER_PARAM);
+        $defaultSorting = $sortings->getByKey($defaultKey);
+
+        if ($criteria->hasExtension(DistanceField::ORIGIN_EXTENSION)) {
+            $distanceSorting = $this->createDistanceSorting($sortings);
+            $currentSorting = $requestedSorting ?? $distanceSorting;
+        } else {
+            $currentSorting = $requestedSorting ?? $defaultSorting ?? $this->getCurrentSorting($sortings, $request);
+        }
+
         $criteria->addSorting(...$currentSorting->createDalSorting());
+        $criteria->addExtension('sorting', new ArrayStruct([
+            'key' => $currentSorting->getKey(),
+            'selected' => $currentSorting->getKey() === $requestedKey ? $requestedKey : null,
+            'defaultOrder' => $defaultSorting?->getKey(),
+        ]));
         $criteria->addExtension('sortings', $sortings);
     }
 
     private function getCurrentSorting(SortingCollection $sortings, Request $request): ProductSortingEntity
     {
-        $key = $request->query->get('order', self::DEFAULT_SEARCH_SORT);
+        $key = $this->getRequestedSortingKey($request) ?: self::DEFAULT_SEARCH_SORT;
         $sorting = $sortings->getByKey($key);
         if ($sorting !== null) {
             return $sorting;
         }
         return $sortings->first();
+    }
+
+    private function getRequestedSortingKey(Request $request): string
+    {
+        return $request->query->getString('order') ?: $request->request->getString('order');
+    }
+
+    private function createDistanceSorting(SortingCollection $sortings): ProductSortingEntity
+    {
+        $storedSorting = $sortings->getByKey(self::DISTANCE_SORT);
+        if ($storedSorting !== null) {
+            $sorting = clone $storedSorting;
+        } else {
+            $sorting = new SortingEntity();
+            $sorting->setId(md5($this->entityName . '.' . self::DISTANCE_SORT));
+            $sorting->setEntity($this->entityName);
+            $sorting->setKey(self::DISTANCE_SORT);
+            $sorting->setActive(true);
+            $sorting->setPriority(0);
+            $sorting->setTranslated(['label' => 'moorl-foundation.listing.filter.distance']);
+            $sortings->add($sorting);
+        }
+
+        $sorting->setFields([
+            ['field' => DistanceField::PROPERTY_NAME, 'order' => 'asc', 'priority' => 1, 'naturalSorting' => false],
+            ['field' => 'id', 'order' => 'asc', 'priority' => 0, 'naturalSorting' => false],
+        ]);
+
+        return $sorting;
     }
 
     private function addCurrentFilters(ProductListingResultEvent $event): void
@@ -456,44 +492,36 @@ class EntityListingFeaturesSubscriberExtension
 
     protected function getRadiusFilter(Request $request, ?SalesChannelContext $context = null): Filter
     {
-        /**
-         * km = Kilometer
-         * mi = Meilen
-         * nm = Nautische Meilen
-         */
-        $location = $request->query->get('location', '');
-        $distance = $request->query->get('distance', 0);
-        $unit = $this->locationServiceV2->getUnitOfMeasurement();
+        $distance = (float) $request->query->get('distance', 0);
+        $unit = $context === null
+            ? $this->locationServiceV2->getUnitOfMeasurement()
+            : $this->locationServiceV2->getUnitOfMeasurementForSalesChannel($context->getSalesChannelId());
+        $location = $this->locationServiceV2->getLocationByTerm(
+            $request->query->getString('location'),
+            $this->getPropIds($request, 'country')
+        );
 
-        $filter = new EqualsFilter($this->entityName . '.active', true);
-
-        $location = $this->locationServiceV2->getLocationByTerm($location, $this->getPropIds($request, "country"));
-
-        /* If a location was found, write locationCache, add filter and add location to salesChannelContext */
-        if ($location) {
-            $this->locationServiceV2->writeLocationCache($location, $this->entityName, (float) $distance, $unit);
-
-            $filter = new MultiFilter(MultiFilter::CONNECTION_AND, [
-                new RangeFilter($this->entityName . '.locationCache.distance', [RangeFilter::LTE => $distance]),
-                new EqualsFilter($this->entityName . '.locationCache.locationId', $location->getId())
-            ]);
-
-            $context->addExtension(LocationDefinition::ENTITY_NAME, $location);
-        }
-
-        return new Filter(
+        $filter = new Filter(
             'radius',
-            !empty($location),
+            $location !== null,
             [new CountAggregation('radius', $this->entityName . '.active')],
-            $filter,
+            new RangeFilter($this->entityName . '.' . DistanceField::PROPERTY_NAME, [
+                RangeFilter::LTE => $distance * Earth::metersPerUnit($unit),
+            ]),
             [
-                'locationId' => !empty($location) ? $location->getId() : null,
-                'distance' => (int) $distance,
+                'locationId' => $location?->getId(),
+                'distance' => $distance,
                 'unit' => $unit,
-                'locationLat' => !empty($location) ? $location->getLocationLat() : null,
-                'locationLon' => !empty($location) ? $location->getLocationLon() : null
+                'locationLat' => $location?->getLocationLat(),
+                'locationLon' => $location?->getLocationLon(),
             ]
         );
+
+        if ($location !== null) {
+            $filter->addExtension(DistanceField::ORIGIN_EXTENSION, $location);
+        }
+
+        return $filter;
     }
 
     protected function getPropIds(Request $request, string $prop = "tag", ?array $defaultIds = null): array

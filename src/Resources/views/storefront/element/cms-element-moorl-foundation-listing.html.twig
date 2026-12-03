@@ -25,6 +25,11 @@
 {% endif %}
 
 {% if isListing %}
+    {% set sorting = searchResult.criteria.extensions.sorting ?? null %}
+    {% if sorting and sorting.defaultOrder %}
+        {% set params = params|merge({ moorl_default_order: sorting.defaultOrder }) %}
+    {% endif %}
+
     {# Case 1: From widget or search page - $searchResult is set #}
     {# Case 2: From CMS (auto) - $element is set #}
     {% set currentPage = ((searchResult.criteria.offset + 1) / searchResult.criteria.limit )|round(0, 'ceil') %}
@@ -68,9 +73,14 @@
                                 } %}
                             </div>
                             <div class="col-auto">
-                                {% sw_include '@Storefront/storefront/component/sorting.html.twig' with {
+                                {% set filters = searchResult.criteria.extensions.filters ?? null %}
+                                {% set sortingTemplate = filters and filters.get('radius')
+                                    ? '@MoorlFoundation/plugin/moorl-foundation/component/listing/sorting.html.twig'
+                                    : '@Storefront/storefront/component/sorting.html.twig' %}
+                                {% sw_include sortingTemplate with {
                                     current: searchResult.sorting,
-                                    sortings: searchResult.availableSortings
+                                    sortings: searchResult.availableSortings,
+                                    selectedOrder: sorting.selected ?? null
                                 } %}
                             </div>
                         </div>

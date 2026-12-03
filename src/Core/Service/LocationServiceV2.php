@@ -8,6 +8,8 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Psr7\Request;
 use MoorlFoundation\Core\Content\Location\LocationDefinition;
 use MoorlFoundation\Core\Content\Location\LocationEntity;
+use MoorlFoundation\Core\Framework\DataAbstractionLayer\Field\DistanceField;
+use MoorlFoundation\Core\Framework\GeoLocation\Earth;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\DevOps\Environment\EnvironmentHelper;
@@ -55,12 +57,23 @@ class LocationServiceV2
         $this->connection->executeStatement("TRUNCATE TABLE `moorl_location_cache`;");
     }
 
+    /**
+     * @deprecated Use searchEntityIdsByDistance() for radius searches.
+     */
     public function writeLocationCache(
         LocationEntity $location,
         string $entityName,
         float $distance = 0.00,
         string $unit = "km"
     ): void
+    {
+        $this->writeLegacyLocationCache($location, $entityName);
+    }
+
+    /**
+     * @deprecated Kept for compatibility with writeLocationCache().
+     */
+    private function writeLegacyLocationCache(LocationEntity $location, string $entityName): void
     {
         if ($this->now->modify("-1 hour") < $location->getUpdatedAt()) {
             //return;
@@ -93,7 +106,18 @@ SQL;
         ));
     }
 
+    /**
+     * @deprecated Use searchEntityIdsByDistance() for radius searches.
+     */
     public function getEntityIdsByDistance(string $locationId, float $distance, string $entityName = ""): array
+    {
+        return $this->readLegacyLocationCache($locationId, $distance);
+    }
+
+    /**
+     * @deprecated Kept for compatibility with getEntityIdsByDistance().
+     */
+    private function readLegacyLocationCache(string $locationId, float $distance): array
     {
         $sql = <<<SQL
 SELECT DISTINCT LOWER(HEX(`entity_id`)) as `id` FROM `moorl_location_cache` WHERE `location_id` = :location_id AND `distance` < :distance;
@@ -105,9 +129,33 @@ SQL;
         return array_unique(array_filter($ids));
     }
 
+    public function searchEntityIdsByDistance(
+        LocationEntity $origin,
+        string $entityName,
+        float $distance,
+        string $unit,
+        Context $context
+    ): array {
+        $criteria = new Criteria();
+        $criteria->addFilter(
+            new EqualsFilter('active', true),
+            new RangeFilter(DistanceField::PROPERTY_NAME, [
+                RangeFilter::LTE => $distance * Earth::metersPerUnit($unit),
+            ])
+        );
+        $repository = $this->definitionInstanceRegistry->getRepository($entityName);
+
+        return DistanceField::withOrigin($context, $origin, fn () => $repository->searchIds($criteria, $context)->getIds());
+    }
+
     public function getUnitOfMeasurement(): string
     {
-        return $this->systemConfigService->get('MoorlFoundation.config.osmUnitOfMeasurement') ?: 'mi';
+        return $this->getUnitOfMeasurementForSalesChannel(null);
+    }
+
+    public function getUnitOfMeasurementForSalesChannel(?string $salesChannelId): string
+    {
+        return $this->systemConfigService->get('MoorlFoundation.config.osmUnitOfMeasurement', $salesChannelId) ?: 'mi';
     }
 
     public function getCountryByIso(?string $iso): ?CountryEntity
