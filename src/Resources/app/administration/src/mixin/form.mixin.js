@@ -13,6 +13,10 @@ Shopware.Mixin.register('moorl-form', {
     ],
 
     props: {
+        customTabs: {
+            type: Array,
+            default: () => []
+        },
         entity: {
             type: String,
             required: false,
@@ -101,12 +105,13 @@ Shopware.Mixin.register('moorl-form', {
                 componentName: this.componentName,
                 item: this.item,
                 translationHelper: this.translationHelper,
+                customTabs: this.customTabs,
                 masterMapping: this.masterMapping
             });
         },
 
         defaultTab() {
-            return this.formStruct?.tabs?.[0]?.id ?? null;
+            return this.formStruct?.tabs.find(tab => !tab.componentName || !this.isDisabledTab(tab))?.id ?? null;
         },
 
         taxRepository() {
@@ -268,6 +273,10 @@ Shopware.Mixin.register('moorl-form', {
         },
 
         isDisabledTab(tab) {
+            if (tab.componentName) {
+                return tab.allowCreate === false && (!this.item.id || !!this.item._isNew);
+            }
+
             for (const card of tab.cards) {
                 if (!this.isDisabledCard(card)) {
                     return false;

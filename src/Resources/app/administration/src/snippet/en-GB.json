@@ -993,6 +993,7 @@
       "tax": "The tax rate will be automatically inherited from the current product."
     },
     "tab": {
+      "dashboard": "Dashboard",
       "board": "Board",
       "meta": "Metadata",
       "assessment": "Assessment",

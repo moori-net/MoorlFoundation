@@ -986,6 +986,7 @@
       "tax": "Der Steuersatz wird automatisch vom aktuellen Produkt übernommen."
     },
     "tab": {
+      "dashboard": "Dashboard",
       "board": "Board",
       "assessment": "Bewertung",
       "meta": "Metadaten",

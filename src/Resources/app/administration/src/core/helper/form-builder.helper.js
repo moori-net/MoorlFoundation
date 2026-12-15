@@ -13,6 +13,7 @@ export default class FormBuilderHelper {
                     componentName,
                     translationHelper,
                     useTabs = undefined,
+                    customTabs = [],
                     masterMapping = undefined,
                     path = undefined,
                     parentColumn = {}
@@ -22,6 +23,7 @@ export default class FormBuilderHelper {
         this.componentName = componentName;
         this.path = path;
         this.useTabs = useTabs;
+        this.customTabs = customTabs;
         this.parentColumn = parentColumn;
         this.translationHelper = translationHelper;
         this.order = order;
@@ -45,7 +47,7 @@ export default class FormBuilderHelper {
         this._build(fields);
 
         if (this.useTabs === undefined) {
-            this.useTabs = this.columns.length >= 10;
+            this.useTabs = this.columns.length >= 10 || this.customTabs.length > 0;
         }
 
         for (const column of this.columns) {
@@ -53,8 +55,33 @@ export default class FormBuilderHelper {
         }
 
         this._sortStruct();
+        this._addCustomTabs();
 
         return this.pageStruct;
+    }
+
+    _addCustomTabs() {
+        const tabs = this.pageStruct.tabs;
+        const position = tab => tab.position ?? Number.MAX_SAFE_INTEGER;
+        const customTabs = [...this.customTabs].sort((a, b) => position(a) - position(b));
+        let nextIndex = 0;
+
+        for (const tab of customTabs) {
+            if (!tab.name || !tab.componentName || tabs.some(existing => existing.id === tab.name)) {
+                continue;
+            }
+
+            const index = Math.min(tabs.length, Math.max(nextIndex, position(tab)));
+            tabs.splice(index, 0, {
+                id: tab.name,
+                label: this.translationHelper.getLabel('tab', tab.name),
+                componentName: tab.componentName,
+                attributes: tab.attributes,
+                allowCreate: tab.allowCreate,
+                cards: []
+            });
+            nextIndex = index + 1;
+        }
     }
 
     _build(fields) {
@@ -279,7 +306,10 @@ export default class FormBuilderHelper {
     }
 
     _addColumnToStruct(column, property) {
-        const tabId = this.useTabs ? column.tab : 'undefined';
+        let tabId = this.useTabs ? column.tab : 'undefined';
+        if (this.customTabs.length && tabId === 'undefined') {
+            tabId = 'general';
+        }
 
         let tab = this.pageStruct.tabs.find(t => t.id === tabId);
         if (!tab) {
