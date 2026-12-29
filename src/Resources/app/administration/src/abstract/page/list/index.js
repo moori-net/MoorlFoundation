@@ -43,8 +43,9 @@ Shopware.Component.register('moorl-abstract-page-list', {
 
             await this.initListHelper();
 
-            // Copies for listing mixin
-            this.searchConfigEntity = this.entity;
+            // Without admin search fields, let the DAL rank the existing search term.
+            const searchConfig = Shopware.Module.getModuleByEntityName(this.entity)?.manifest.defaultSearchConfiguration;
+            this.searchConfigEntity = Object.keys(searchConfig ?? {}).length ? this.entity : null;
             this.storeKey = `grid.filter.${this.entity}`;
 
             let criteria = await Shopware.Service('filterService').mergeWithStoredFilters(this.storeKey, this.itemCriteria);
