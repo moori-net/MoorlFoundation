@@ -1,0 +1,376 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:c2d01e13-2cdc-4393-b7f7-ae1fca94f1c5",
+  "version": 1,
+  "dependencies": [
+    {
+      "ref": "app:moorl/foundation@1.7.118",
+      "dependsOn": [
+        "pkg:composer/shopware/core",
+        "pkg:npm/dropzone@6.0.0-beta.2",
+        "pkg:npm/leaflet-gesture-handling@1.2.2",
+        "pkg:npm/leaflet@1.9.4",
+        "pkg:npm/papaparse@5.5.2",
+        "pkg:npm/signature_pad@4.2.0",
+        "pkg:npm/tom-select@2.4.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40swc/helpers@0.2.14"
+    },
+    {
+      "ref": "pkg:npm/dropzone@6.0.0-beta.2",
+      "dependsOn": [
+        "pkg:npm/%40swc/helpers@0.2.14",
+        "pkg:npm/just-extend@5.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/just-extend@5.1.1"
+    },
+    {
+      "ref": "pkg:npm/leaflet@1.9.4"
+    },
+    {
+      "ref": "pkg:npm/papaparse@5.5.2"
+    },
+    {
+      "ref": "pkg:npm/signature_pad@4.2.0"
+    },
+    {
+      "ref": "pkg:npm/%40orchidjs/sifter@1.1.0",
+      "dependsOn": [
+        "pkg:npm/%40orchidjs/unicode-variants@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40orchidjs/unicode-variants@1.1.2"
+    },
+    {
+      "ref": "pkg:npm/leaflet-gesture-handling@1.2.2"
+    },
+    {
+      "ref": "pkg:npm/tom-select@2.4.3",
+      "dependsOn": [
+        "pkg:npm/%40orchidjs/sifter@1.1.0",
+        "pkg:npm/%40orchidjs/unicode-variants@1.1.2"
+      ]
+    }
+  ],
+  "metadata": {
+    "timestamp": "2026-12-29T14:50:59Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "shopware",
+          "name": "shopware-cli",
+          "version": "0.23.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:moorl/foundation@1.7.118",
+      "group": "moorl",
+      "name": "foundation",
+      "version": "1.7.118",
+      "description": "Foundation",
+      "purl": "pkg:composer/moorl/foundation@1.7.118",
+      "licenses": [
+        {
+          "license": {
+            "name": "proprietary"
+          }
+        }
+      ]
+    },
+    "manufacturer": {
+      "name": "moori",
+      "url": [
+        "https://docs.moori.net/"
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:composer/shopware/core",
+      "group": "shopware",
+      "name": "core",
+      "purl": "pkg:composer/shopware/core",
+      "versionRange": "vers:composer/>=6.7.15|<6.8.0",
+      "isExternal": true,
+      "properties": [
+        {
+          "name": "shopware-cli:composer:constraint",
+          "value": "~6.7.15"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40swc/helpers@0.2.14",
+      "group": "@swc",
+      "name": "helpers",
+      "version": "0.2.14",
+      "purl": "pkg:npm/%40swc/helpers@0.2.14",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c290903217f9a791a1360d8c986297cd4370c5eef34620ac9aa62c6a67b3d9b78fee628f0928aef818d971d37de72612ccef39ee4af455f41ec261a94bbee7a8"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.2.14.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/dropzone@6.0.0-beta.2",
+      "name": "dropzone",
+      "version": "6.0.0-beta.2",
+      "purl": "pkg:npm/dropzone@6.0.0-beta.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "938e322ee145851939dccf333fbd4569a373258233afdf522a6a5b3bfa1928db250e335742c05375f2ecfa238d7745342fde33ce517346715da9b2dcb3b87d7d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/dropzone/-/dropzone-6.0.0-beta.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/just-extend@5.1.1",
+      "name": "just-extend",
+      "version": "5.1.1",
+      "purl": "pkg:npm/just-extend@5.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6fecfac85d5de043b20e0ca5cd0a392268a79549b349ea91d61b3f6f38c1363b86adab38157abfe93af38f17cdd23f93988d25b49cd3365a9750c0a789c8b029"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/just-extend/-/just-extend-5.1.1.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/leaflet@1.9.4",
+      "name": "leaflet",
+      "version": "1.9.4",
+      "purl": "pkg:npm/leaflet@1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9f14b5ca7cc93a63a51e9fa22f71725aa2bcf46b4d2fc53caef94c3ac41d4d3b2cc59c025e1f0dd8d07718340e2fe611dd79d6c99031c108b15116fe140ef83c"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/leaflet/-/leaflet-1.9.4.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/papaparse@5.5.2",
+      "name": "papaparse",
+      "version": "5.5.2",
+      "purl": "pkg:npm/papaparse@5.5.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3d95e0f14b807383dc5702e8b041036233f27d69d31213ab51f76ffb7071f8db806fee4d843997ce0e5f1d699d0a1d663f9a7b24065f16bdc83107dc9ed34074"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/papaparse/-/papaparse-5.5.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/signature_pad@4.2.0",
+      "name": "signature_pad",
+      "version": "4.2.0",
+      "purl": "pkg:npm/signature_pad@4.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "60b5b2b2669405a0b9c28b002a481b5fb5c8f8b06fdb0e4bd1051c23a25ce26a07633bfd054049b40c8d2e95b31e3b63293796387e9b7cfe1ae29cdfd148a77d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/signature_pad/-/signature_pad-4.2.0.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40orchidjs/sifter@1.1.0",
+      "group": "@orchidjs",
+      "name": "sifter",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40orchidjs/sifter@1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "998c0709fafbdfa70859676185266f0db7fdd002addb1cab26ca4a142deac88246d4bb6b25e26e9d812a0861b802ada28c435b7385a43a3b3372f35a2004bfa5"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@orchidjs/sifter/-/sifter-1.1.0.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40orchidjs/unicode-variants@1.1.2",
+      "group": "@orchidjs",
+      "name": "unicode-variants",
+      "version": "1.1.2",
+      "purl": "pkg:npm/%40orchidjs/unicode-variants@1.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e43a1b5b508782705138e129165117cad103e4ea2c11611216f83f558987d35e37a177228d84e9ad16094ecfb9e47cc633822ac622c54aea84ceef663cdc15b0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@orchidjs/unicode-variants/-/unicode-variants-1.1.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/leaflet-gesture-handling@1.2.2",
+      "name": "leaflet-gesture-handling",
+      "version": "1.2.2",
+      "purl": "pkg:npm/leaflet-gesture-handling@1.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0657f95783e83698569332fb635aa07be4a991de0e090d9ab63c143613212c87232b33dc047fbec7f9703a29da47d8d2a8b5aa27aa0a60ef1dd177537dfcb885"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/leaflet-gesture-handling/-/leaflet-gesture-handling-1.2.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/tom-select@2.4.3",
+      "name": "tom-select",
+      "version": "2.4.3",
+      "purl": "pkg:npm/tom-select@2.4.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "30516b3313f56e99c030f6ddbcf0999342b06312ea85866ca37f6da2b71da1e7de57f35384dc83bbc755f7afc8349e574154cbdcee79f86a90efc3e48f9a027f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/tom-select/-/tom-select-2.4.3.tgz"
+        }
+      ]
+    }
+  ]
+}
